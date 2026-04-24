@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback Client — Airtel Business RDC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  :root{
+    --red:#ED1C24; --red-d:#C0151B; --red-l:#FFF0F0;
+    --dark:#0D1B2A; --mid:#334155; --sub:#64748B; --light:#94A3B8;
+    --border:#E2E8F0; --bg:#F8FAFC; --white:#FFFFFF;
+    --green:#16A34A; --amber:#D97706; --blue:#2563EB;
+    --radius:12px; --shadow:0 4px 24px rgba(13,27,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);min-height:100vh}
+  /* TOPBAR */
+  .topbar{background:var(--dark);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .topbar-brand{display:flex;align-items:center;gap:12px}
+  .topbar-logo{width:36px;height:36px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;color:#fff}
+  .topbar-name{font-weight:700;font-size:.95rem;color:#fff}
+  .topbar-sub{font-size:.73rem;color:var(--light)}
+  .topbar-tag{background:rgba(237,28,36,.15);color:#FF6B70;border:1px solid rgba(237,28,36,.3);padding:4px 12px;border-radius:20px;font-size:.73rem;font-weight:600}
+  /* HERO */
+  .hero{background:linear-gradient(135deg,var(--dark) 0%,#1E293B 100%);padding:48px 24px 36px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ED1C24' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(237,28,36,.15);border:1px solid rgba(237,28,36,.3);padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:600;color:#FF6B70;margin-bottom:18px}
+  .hero-title{font-size:1.9rem;font-weight:800;color:#fff;margin-bottom:10px;letter-spacing:-.4px}
+  .hero-title span{color:var(--red)}
+  .hero-sub{font-size:.9rem;color:var(--light);max-width:520px;margin:0 auto;line-height:1.65}
+  /* FORM CONTAINER */
+  .container{max-width:860px;margin:0 auto;padding:32px 20px 60px}
+  /* PROGRESS */
+  .progress-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 24px;margin-bottom:24px;box-shadow:var(--shadow)}
+  .progress-steps{display:flex;gap:0;position:relative}
+  .progress-steps::before{content:'';position:absolute;top:16px;left:0;right:0;height:2px;background:var(--border);z-index:0}
+  .step{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;position:relative;z-index:1;cursor:pointer}
+  .step-dot{width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;color:var(--sub);transition:all .25s;border:2px solid var(--border)}
+  .step.active .step-dot{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(237,28,36,.15)}
+  .step.done .step-dot{background:var(--green);border-color:var(--green);color:#fff}
+  .step-label{font-size:.68rem;font-weight:600;color:var(--sub);text-align:center;max-width:70px}
+  .step.active .step-label{color:var(--red);font-weight:700}
+  .step.done .step-label{color:var(--green)}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:14px}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--red),#FF6B6B);border-radius:2px;transition:width .4s ease}
+  /* SECTIONS */
+  .section{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow);display:none}
+  .section.visible{display:block}
+  .section-header{display:flex;align-items:center;gap:12px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+  .section-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+  .section-icon.red{background:var(--red-l)}
+  .section-icon.blue{background:#EFF6FF}
+  .section-icon.green{background:#F0FDF4}
+  .section-icon.purple{background:#F5F3FF}
+  .section-icon.amber{background:#FFFBEB}
+  .section-title{font-size:1rem;font-weight:700;color:var(--dark)}
+  .section-sub{font-size:.78rem;color:var(--sub);margin-top:2px}
+  /* GRID */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}}
+  /* FIELDS */
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:.78rem;font-weight:600;color:var(--mid)}
+  .field label .req{color:var(--red);margin-left:2px}
+  .field input,.field select,.field textarea{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-size:.87rem;font-family:inherit;color:var(--dark);background:var(--white);transition:border .15s,box-shadow .15s;outline:none}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(237,28,36,.08)}
+  .field input.error,.field select.error,.field textarea.error{border-color:#EF4444}
+  .field textarea{resize:vertical;min-height:90px;line-height:1.6}
+  .field select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:36px}
+  .field-hint{font-size:.72rem;color:var(--light);margin-top:2px}
+  .field-err{font-size:.72rem;color:#EF4444;margin-top:2px;display:none}
+  /* STARS */
+  .stars-group{display:flex;flex-direction:column;gap:12px}
+  .star-row{display:flex;align-items:center;gap:12px}
+  .star-label{font-size:.82rem;font-weight:600;color:var(--mid);min-width:130px}
+  .stars{display:flex;gap:4px}
+  .stars input[type=radio]{display:none}
+  .stars label{font-size:1.6rem;cursor:pointer;color:#D1D5DB;transition:color .1s,transform .1s;line-height:1}
+  .stars label:hover,.stars label:hover~label,.stars input:checked~label{color:#F59E0B}
+  .stars:hover label,.stars input:checked~label{color:#F59E0B}
+  .stars{direction:rtl}
+  .stars label:hover,.stars label:hover~label{color:#F59E0B}
+  .star-val{font-size:.78rem;font-weight:700;color:var(--sub);min-width:30px}
+  /* NPS */
+  .nps-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .nps-btn{width:46px;height:46px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .15s;color:var(--mid);font-family:inherit}
+  .nps-btn:hover{border-color:var(--red);color:var(--red)}
+  .nps-btn.selected-red{background:#FEE2E2;border-color:#EF4444;color:#EF4444}
+  .nps-btn.selected-amber{background:#FEF3C7;border-color:#F59E0B;color:#D97706}
+  .nps-btn.selected-green{background:#D1FAE5;border-color:#10B981;color:#059669}
+  .nps-labels{display:flex;justify-content:space-between;font-size:.7rem;color:var(--light);margin-top:6px}
+  .nps-result{margin-top:10px;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:600;display:none}
+  /* CHECKBOXES */
+  .checkboxes{display:flex;flex-wrap:wrap;gap:8px}
+  .check-item{display:flex;align-items:center;gap:6px}
+  .check-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--red);cursor:pointer}
+  .check-item label{font-size:.8rem;color:var(--mid);cursor:pointer}
+  /* NAV BUTTONS */
+  .nav-buttons{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:10px;font-size:.88rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;transition:all .15s}
+  .btn-primary{background:var(--red);color:#fff}
+  .btn-primary:hover{background:var(--red-d);transform:translateY(-1px);box-shadow:0 4px 12px rgba(237,28,36,.3)}
+  .btn-secondary{background:var(--white);color:var(--mid);border:1.5px solid var(--border)}
+  .btn-secondary:hover{background:var(--bg)}
+  .btn-success{background:var(--green);color:#fff}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+  /* SUCCESS */
+  .success-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:48px 32px;text-align:center;box-shadow:var(--shadow);display:none}
+  .success-card.visible{display:block}
+  .success-icon{width:72px;height:72px;background:#D1FAE5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.2rem;margin:0 auto 18px}
+  .success-title{font-size:1.5rem;font-weight:800;color:var(--dark);margin-bottom:8px}
+  .success-sub{font-size:.9rem;color:var(--sub);line-height:1.65}
+  .success-id{display:inline-block;background:var(--red-l);border:1px solid rgba(237,28,36,.2);color:var(--red);padding:6px 18px;border-radius:20px;font-size:.82rem;font-weight:700;margin:16px 0}
+  /* TOAST */
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 20px;border-radius:10px;font-size:.84rem;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px}
+  .toast.show{transform:translateY(0);opacity:1}
+  .toast.success{background:var(--green)}
+  .toast.error{background:#EF4444}
+  /* Responsive */
+  @media(max-width:480px){.hero-title{font-size:1.4rem}.nps-btn{width:38px;height:38px}.btn{padding:10px 18px;font-size:.83rem}}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">A</div>
+    <div>
+      <div class="topbar-name">Airtel Business RDC</div>
+      <div class="topbar-sub">Formulaire Feedback Client</div>
+    </div>
+  </div>
+  <div class="topbar-tag">🔒 Réponses sécurisées</div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">📋 Enquête de satisfaction — 5 minutes</div>
+  <h1 class="hero-title">Votre avis nous aide à<br>mieux vous <span>servir</span></h1>
+  <p class="hero-sub">Partagez votre expérience avec Airtel Business RDC. Vos retours sont directement transmis à nos équipes produit et commerciales.</p>
+</div>
+
+<div class="container">
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-steps" id="progressSteps">
+      <div class="step active" data-step="1">
+        <div class="step-dot">1</div>
+        <div class="step-label">Identité</div>
+      </div>
+      <div class="step" data-step="2">
+        <div class="step-dot">2</div>
+        <div class="step-label">Produit</div>
+      </div>
+      <div class="step" data-step="3">
+        <div class="step-dot">3</div>
+        <div class="step-label">Évaluation</div>
+      </div>
+      <div class="step" data-step="4">
+        <div class="step-dot">4</div>
+        <div class="step-label">NPS</div>
+      </div>
+      <div class="step" data-step="5">
+        <div class="step-dot">5</div>
+        <div class="step-label">Intérêts</div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+  </div>
+
+  <!-- STEP 1 — IDENTITÉ -->
+  <div class="section visible" id="step1">
+    <div class="section-header">
+      <div class="section-icon red">👤</div>
+      <div>
+        <div class="section-title">Votre identité</div>
+        <div class="section-sub">Informations de contact — traitées de manière confidentielle</div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Nom complet<span class="req">*</span></label>
+        <input type="text" id="client_nom" placeholder="Jean Mukeba" required>
+        <div class="field-err" id="err_client_nom">Ce champ est requis</div>
+      </div>
+      <div class="field">
+        <label>Fonction / Poste</label>
+        <input type="text" id="client_fonction" placeholder="Directeur IT">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Entreprise<span class="req">*</span></label>
+        <input type="text" id="entreprise_nom" placeholder="Nom de votre entreprise" required>
+        <div class="field-err" id="err_entreprise_nom">Ce champ est requis</div>
+      </div>
+      <div class="field">
+        <label>Secteur d'activité</label>
+        <select id="secteur">
+          <option value="">Sélectionner…</option>
+          <option>Banque / Finance / Assurance</option>
+          <option>Télécommunications</option>
+          <option>Commerce & Distribution</option>
+          <option>Industrie & Mining</option>
+          <option>Santé & Pharma</option>
+          <option>ONG / Humanitaire</option>
+          <option>Administration Publique</option>
+          <option>Éducation & Formation</option>
+          <option>Hôtellerie & Tourisme</option>
+          <option>Transport & Logistique</option>
+          <option>Énergie & Utilities</option>
+          <option>Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Email professionnel<span class="req">*</span></label>
+        <input type="email" id="client_email" placeholder="jean@entreprise.cd">
+        <div class="field-err" id="err_client_email">Email invalide</div>
+      </div>
+      <div class="field">
+        <label>Téléphone</label>
+        <input type="tel" id="client_tel" placeholder="+243 9XX XXX XXX">
+      </div>
+      <div class="field">
+        <label>Taille de l'entreprise</label>
+        <select id="taille_entreprise">
+          <option value="">Sélectionner…</option>
+          <option>1–10 employés</option>
+          <option>11–50 employés</option>
+          <option>51–200 employés</option>
+          <option>201–500 employés</option>
+          <option>500+ employés</option>
+        </select>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <div></div>
+      <button class="btn btn-primary" onclick="nextStep(1)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 — PRODUIT -->
+  <div class="section" id="step2">
+    <div class="section-header">
+      <div class="section-icon blue">📦</div>
+      <div>
+        <div class="section-title">Produit & Opérateur</div>
+        <div class="section-sub">Quelle solution avez-vous utilisée ou souhaitez-vous tester ?</div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Catégorie de produit</label>
+        <select id="produit_categorie">
+          <option value="">Sélectionner…</option>
+          <option>Internet & Connectivité</option>
+          <option>Forfaits Mobiles Entreprise</option>
+          <option>Solutions Réseau (VPN/APN/SD-WAN)</option>
+          <option>Solutions Voix (PABX/VoIP)</option>
+          <option>Mobile Money & Paiements</option>
+          <option>Services ICT & Cloud</option>
+          <option>IoT & M2M</option>
+          <option>Messaging (Bulk SMS / API)</option>
+          <option>Sécurité & Cybersécurité</option>
+          <option>Solutions de Collaboration</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Produit spécifique</label>
+        <input type="text" id="produit_nom" placeholder="Ex: Airtel Corporate 10 Go">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Votre opérateur actuel</label>
+        <select id="operateur_actuel">
+          <option value="">Sélectionner…</option>
+          <option>Airtel RDC</option>
+          <option>Vodacom RDC</option>
+          <option>Orange RDC</option>
+          <option>Africell RDC</option>
+          <option>Plusieurs opérateurs</option>
+          <option>Aucun pour le moment</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Statut client</label>
+        <select id="statut_client">
+          <option value="">Sélectionner…</option>
+          <option>Client actif Airtel Business</option>
+          <option>Ancien client Airtel</option>
+          <option>Prospect intéressé</option>
+          <option>Client concurrent</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Décrivez vos besoins principaux</label>
+      <textarea id="besoins" placeholder="Quelles sont vos problématiques de connectivité / communication actuelles ? Que cherchez-vous à améliorer ?"></textarea>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep(2)">← Retour</button>
+      <button class="btn btn-primary" onclick="nextStep(2)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 — ÉVALUATION -->
+  <div class="section" id="step3">
+    <div class="section-header">
+      <div class="section-icon green">⭐</div>
+      <div>
+        <div class="section-title">Évaluation de la qualité</div>
+        <div class="section-sub">Notez les dimensions suivantes sur 5 étoiles</div>
+      </div>
+    </div>
+    <div class="stars-group" style="margin-bottom:20px">
+      <!-- Qualité réseau -->
+      <div class="star-row">
+        <div class="star-label">📶 Qualité réseau</div>
+        <div class="stars" id="stars_qualite">
+          <input type="radio" name="note_qualite" id="q5" value="5"><label for="q5">★</label>
+          <input type="radio" name="note_qualite" id="q4" value="4"><label for="q4">★</label>
+          <input type="radio" name="note_qualite" id="q3" value="3"><label for="q3">★</label>
+          <input type="radio" name="note_qualite" id="q2" value="2"><label for="q2">★</label>
+          <input type="radio" name="note_qualite" id="q1" value="1"><label for="q1">★</label>
+        </div>
+        <div class="star-val" id="val_qualite">—</div>
+      </div>
+      <!-- Prix -->
+      <div class="star-row">
+        <div class="star-label">💰 Rapport qualité/prix</div>
+        <div class="stars" id="stars_prix">
+          <input type="radio" name="note_prix" id="p5" value="5"><label for="p5">★</label>
+          <input type="radio" name="note_prix" id="p4" value="4"><label for="p4">★</label>
+          <input type="radio" name="note_prix" id="p3" value="3"><label for="p3">★</label>
+          <input type="radio" name="note_prix" id="p2" value="2"><label for="p2">★</label>
+          <input type="radio" name="note_prix" id="p1" value="1"><label for="p1">★</label>
+        </div>
+        <div class="star-val" id="val_prix">—</div>
+      </div>
+      <!-- Support -->
+      <div class="star-row">
+        <div class="star-label">🎧 Support client</div>
+        <div class="stars" id="stars_support">
+          <input type="radio" name="note_support" id="s5" value="5"><label for="s5">★</label>
+          <input type="radio" name="note_support" id="s4" value="4"><label for="s4">★</label>
+          <input type="radio" name="note_support" id="s3" value="3"><label for="s3">★</label>
+          <input type="radio" name="note_support" id="s2" value="2"><label for="s2">★</label>
+          <input type="radio" name="note_support" id="s1" value="1"><label for="s1">★</label>
+        </div>
+        <div class="star-val" id="val_support">—</div>
+      </div>
+      <!-- Fiabilité -->
+      <div class="star-row">
+        <div class="star-label">🔒 Fiabilité / SLA</div>
+        <div class="stars" id="stars_fiabilite">
+          <input type="radio" name="note_fiabilite" id="f5" value="5"><label for="f5">★</label>
+          <input type="radio" name="note_fiabilite" id="f4" value="4"><label for="f4">★</label>
+          <input type="radio" name="note_fiabilite" id="f3" value="3"><label for="f3">★</label>
+          <input type="radio" name="note_fiabilite" id="f2" value="2"><label for="f2">★</label>
+          <input type="radio" name="note_fiabilite" id="f1" value="1"><label for="f1">★</label>
+        </div>
+        <div class="star-val" id="val_fiabilite">—</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label>✅ Points positifs</label>
+        <textarea id="points_positifs" placeholder="Ce que vous appréciez chez Airtel Business…"></textarea>
+      </div>
+      <div class="field">
+        <label>🔧 Points à améliorer</label>
+        <textarea id="points_ameliorer" placeholder="Ce que vous souhaiteriez voir amélioré…"></textarea>
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep(3)">← Retour</button>
+      <button class="btn btn-primary" onclick="nextStep(3)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 — NPS -->
+  <div class="section" id="step4">
+    <div class="section-header">
+      <div class="section-icon purple">📊</div>
+      <div>
+        <div class="section-title">Score NPS</div>
+        <div class="section-sub">Net Promoter Score — mesure de fidélité et recommandation</div>
+      </div>
+    </div>
+    <p style="font-size:.88rem;color:var(--mid);margin-bottom:16px;line-height:1.6">
+      <strong>Sur une échelle de 0 à 10</strong>, quelle est la probabilité que vous recommandiez Airtel Business RDC à un collègue ou partenaire ?
+    </p>
+    <div class="nps-row" id="npsRow">
+      <!-- boutons générés en JS -->
+    </div>
+    <div class="nps-labels"><span>0 — Pas du tout probable</span><span>10 — Très probable</span></div>
+    <div class="nps-result" id="npsResult"></div>
+    <input type="hidden" id="nps_score" value="">
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep(4)">← Retour</button>
+      <button class="btn btn-primary" onclick="nextStep(4)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 — INTÉRÊTS & COMMENTAIRE -->
+  <div class="section" id="step5">
+    <div class="section-header">
+      <div class="section-icon amber">💡</div>
+      <div>
+        <div class="section-title">Intérêts & Commentaire libre</div>
+        <div class="section-sub">Services d'intérêt et budget envisagé</div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label>Services Airtel qui vous intéressent</label>
+      <div class="checkboxes" id="interets">
+        <div class="check-item"><input type="checkbox" id="int1" value="Internet Fibre/VSAT"><label for="int1">🌐 Internet Fibre/VSAT</label></div>
+        <div class="check-item"><input type="checkbox" id="int2" value="Forfaits Mobiles Flotte"><label for="int2">📱 Forfaits Mobile Flotte</label></div>
+        <div class="check-item"><input type="checkbox" id="int3" value="VPN/APN Entreprise"><label for="int3">🔐 VPN/APN Entreprise</label></div>
+        <div class="check-item"><input type="checkbox" id="int4" value="Bulk SMS / API"><label for="int4">💬 Bulk SMS / API</label></div>
+        <div class="check-item"><input type="checkbox" id="int5" value="Mobile Money / Paiements"><label for="int5">💳 Mobile Money</label></div>
+        <div class="check-item"><input type="checkbox" id="int6" value="Cloud / Hosting"><label for="int6">☁️ Cloud / Hosting</label></div>
+        <div class="check-item"><input type="checkbox" id="int7" value="IoT / M2M"><label for="int7">🔌 IoT / M2M</label></div>
+        <div class="check-item"><input type="checkbox" id="int8" value="PABX / VoIP"><label for="int8">☎️ PABX / VoIP</label></div>
+        <div class="check-item"><input type="checkbox" id="int9" value="Cybersécurité"><label for="int9">🛡️ Cybersécurité</label></div>
+        <div class="check-item"><input type="checkbox" id="int10" value="Collaboration (Teams/Zoom)"><label for="int10">🤝 Collaboration</label></div>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="field">
+        <label>Budget mensuel envisagé (USD)</label>
+        <select id="budget">
+          <option value="">Non défini</option>
+          <option>< $500/mois</option>
+          <option>$500 – $2,000/mois</option>
+          <option>$2,000 – $5,000/mois</option>
+          <option>$5,000 – $15,000/mois</option>
+          <option>> $15,000/mois</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Délai d'acquisition</label>
+        <select id="delai">
+          <option value="">Non défini</option>
+          <option>Immédiat (< 1 mois)</option>
+          <option>Court terme (1–3 mois)</option>
+          <option>Moyen terme (3–6 mois)</option>
+          <option>Long terme (> 6 mois)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:16px">
+      <label>Commentaire libre</label>
+      <textarea id="commentaire_libre" rows="4" placeholder="Toute remarque, suggestion, demande spécifique…"></textarea>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="prevStep(5)">← Retour</button>
+      <button class="btn btn-success" id="submitBtn" onclick="submitForm()">
+        <span id="submitTxt">✅ Soumettre mon feedback</span>
+        <span id="submitLoad" style="display:none">⏳ Envoi…</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="success-card" id="successCard">
+    <div class="success-icon">🎉</div>
+    <h2 class="success-title">Merci pour votre retour !</h2>
+    <p class="success-sub">Votre feedback a été transmis avec succès à l'équipe Airtel Business RDC.<br>Nous l'analyserons dans les prochaines 48h.</p>
+    <div class="success-id" id="successId">FB-0000</div>
+    <p style="font-size:.82rem;color:var(--sub)">Une copie sera disponible sur demande auprès de votre chargé de compte.</p>
+    <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-secondary" onclick="window.location.reload()">📋 Nouveau feedback</button>
+      <a href="https://www.airtel.cd" class="btn btn-primary" target="_blank">🌐 Airtel Business RDC</a>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 5;
+
+// Init NPS buttons
+const npsRow = document.getElementById('npsRow');
+for(let i=0;i<=10;i++){
+  const btn = document.createElement('button');
+  btn.type='button';
+  btn.className='nps-btn';
+  btn.textContent=i;
+  btn.dataset.val=i;
+  btn.onclick=()=>selectNPS(i,btn);
+  npsRow.appendChild(btn);
+}
+
+function selectNPS(val, btn){
+  document.querySelectorAll('.nps-btn').forEach(b=>b.className='nps-btn');
+  document.getElementById('nps_score').value = val;
+  const cls = val<=6?'selected-red':val<=8?'selected-amber':'selected-green';
+  btn.className='nps-btn '+cls;
+  const res = document.getElementById('npsResult');
+  if(val<=6){res.style.cssText='display:block;background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:600';res.textContent='😟 Détracteur — Nous allons tout faire pour améliorer votre expérience.';}
+  else if(val<=8){res.style.cssText='display:block;background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:600';res.textContent='😐 Passif — Merci. Votre satisfaction est notre priorité.';}
+  else{res.style.cssText='display:block;background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7;padding:8px 14px;border-radius:8px;font-size:.82rem;font-weight:600';res.textContent='😊 Promoteur — Merci de votre confiance. Nous ferons tout pour la maintenir !';}
+}
+
+// Stars display
+document.querySelectorAll('.stars input').forEach(inp=>{
+  inp.addEventListener('change',()=>{
+    const name = inp.name;
+    const key = name.replace('note_','');
+    const el = document.getElementById('val_'+key);
+    if(el) el.textContent = inp.value+'/5';
+  });
+});
+
+function getStarVal(name){
+  const checked = document.querySelector(`input[name="${name}"]:checked`);
+  return checked ? parseInt(checked.value) : null;
+}
+
+function validate(step){
+  let ok = true;
+  if(step===1){
+    ['client_nom','client_email','entreprise_nom'].forEach(id=>{
+      const el = document.getElementById(id);
+      const err = document.getElementById('err_'+id);
+      const v = el.value.trim();
+      if(!v||(id==='client_email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))){
+        el.classList.add('error'); if(err)err.style.display='block'; ok=false;
+      } else {
+        el.classList.remove('error'); if(err)err.style.display='none';
+      }
+    });
+  }
+  return ok;
+}
+
+function nextStep(from){
+  if(!validate(from)) return;
+  if(from < totalSteps){
+    document.getElementById('step'+from).classList.remove('visible');
+    currentStep = from+1;
+    document.getElementById('step'+currentStep).classList.add('visible');
+    updateProgress();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function prevStep(from){
+  if(from > 1){
+    document.getElementById('step'+from).classList.remove('visible');
+    currentStep = from-1;
+    document.getElementById('step'+currentStep).classList.add('visible');
+    updateProgress();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+function updateProgress(){
+  const pct = (currentStep/totalSteps)*100;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.querySelectorAll('.step').forEach(s=>{
+    const n = parseInt(s.dataset.step);
+    s.classList.remove('active','done');
+    if(n===currentStep) s.classList.add('active');
+    else if(n<currentStep) s.classList.add('done');
+  });
+  // Update dot for done steps
+  document.querySelectorAll('.step.done .step-dot').forEach(d=>{d.textContent='✓'});
+  document.querySelectorAll('.step:not(.done) .step-dot').forEach(d=>{
+    const n=d.closest('.step').dataset.step; d.textContent=n;
+  });
+}
+
+function getInterets(){
+  const checks = document.querySelectorAll('#interets input:checked');
+  return Array.from(checks).map(c=>c.value).join(', ');
+}
+
+async function submitForm(){
+  const btn = document.getElementById('submitBtn');
+  btn.disabled=true;
+  document.getElementById('submitTxt').style.display='none';
+  document.getElementById('submitLoad').style.display='inline';
+
+  const payload = {
+    client_nom:         document.getElementById('client_nom').value.trim(),
+    client_fonction:    document.getElementById('client_fonction').value.trim(),
+    entreprise_nom:     document.getElementById('entreprise_nom').value.trim(),
+    secteur:            document.getElementById('secteur').value,
+    client_email:       document.getElementById('client_email').value.trim(),
+    client_tel:         document.getElementById('client_tel').value.trim(),
+    taille_entreprise:  document.getElementById('taille_entreprise').value,
+    produit_categorie:  document.getElementById('produit_categorie').value,
+    produit_nom:        document.getElementById('produit_nom').value.trim(),
+    operateur_actuel:   document.getElementById('operateur_actuel').value,
+    statut_client:      document.getElementById('statut_client').value,
+    besoins:            document.getElementById('besoins').value.trim(),
+    note_qualite:       getStarVal('note_qualite'),
+    note_prix:          getStarVal('note_prix'),
+    note_support:       getStarVal('note_support'),
+    note_fiabilite:     getStarVal('note_fiabilite'),
+    points_positifs:    document.getElementById('points_positifs').value.trim(),
+    points_ameliorer:   document.getElementById('points_ameliorer').value.trim(),
+    nps_score:          parseInt(document.getElementById('nps_score').value)||null,
+    interets:           getInterets(),
+    budget:             document.getElementById('budget').value,
+    delai:              document.getElementById('delai').value,
+    commentaire_libre:  document.getElementById('commentaire_libre').value.trim(),
+  };
+
+  try {
+    const r = await fetch('/api/feedback', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await r.json();
+    if(r.ok){
+      document.getElementById('step5').classList.remove('visible');
+      document.getElementById('progressWrap').style.display='none';
+      const sc = document.getElementById('successCard');
+      sc.classList.add('visible');
+      document.getElementById('successId').textContent = data.feedback_id || 'FB-0001';
+      showToast('✅ Feedback enregistré !','success');
+    } else {
+      showToast('❌ Erreur: '+(data.error||'Veuillez réessayer'),'error');
+      btn.disabled=false;
+      document.getElementById('submitTxt').style.display='inline';
+      document.getElementById('submitLoad').style.display='none';
+    }
+  } catch(e){
+    showToast('❌ Erreur réseau. Vérifiez votre connexion.','error');
+    btn.disabled=false;
+    document.getElementById('submitTxt').style.display='inline';
+    document.getElementById('submitLoad').style.display='none';
+  }
+}
+
+function showToast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast show'+(type?' '+type:'');
+  setTimeout(()=>t.classList.remove('show'),4000);
+}
+</script>
+</body>
+</html>
