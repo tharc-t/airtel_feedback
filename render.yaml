@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: airtel-feedback
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: ADMIN_KEY
+        value: airtel2025admin   # ← CHANGEZ CETTE VALEUR !
+      - key: FLASK_ENV
+        value: production
+      - key: GOOGLE_SHEET_ID
+        value: ""                # ← Optionnel: ID de votre Google Sheet
+      - key: GOOGLE_CREDENTIALS_JSON
+        value: ""                # ← Optionnel: JSON des credentials Google Service Account
