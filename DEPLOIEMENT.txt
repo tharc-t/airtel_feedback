@@ -1,0 +1,116 @@
+# 🚀 GUIDE DE DÉPLOIEMENT — Airtel Business Feedback Form
+# Accessible partout dans le monde en 10 minutes (GRATUIT)
+
+## ═══════════════════════════════════════════════════
+## OPTION 1 — RENDER.COM (Recommandé — 100% gratuit)
+## ═══════════════════════════════════════════════════
+
+### Étape 1 — GitHub (dépôt du code)
+
+1. Créez un compte sur https://github.com (gratuit)
+2. Créez un nouveau dépôt : "airtel-feedback"
+3. Uploadez TOUS les fichiers de ce dossier :
+   - app.py
+   - feedback_handler.py
+   - requirements.txt
+   - Procfile
+   - render.yaml
+   - templates/feedback.html
+   - templates/dashboard.html
+   - templates/unauthorized.html
+
+### Étape 2 — Render.com
+
+1. Créez un compte sur https://render.com (gratuit)
+2. Cliquez "New +" → "Web Service"
+3. Connectez votre dépôt GitHub "airtel-feedback"
+4. Configurez :
+   - Name: airtel-feedback
+   - Region: Frankfurt (EU) ou Singapore (Afrique)
+   - Build Command: pip install -r requirements.txt
+   - Start Command: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2
+   - Instance Type: Free
+
+5. Variables d'environnement (onglet "Environment") :
+   ADMIN_KEY = votre_mot_de_passe_secret_ici
+   FLASK_ENV  = production
+
+6. Cliquez "Create Web Service"
+7. Attendez 2-3 minutes → URL : https://airtel-feedback.onrender.com
+
+### Étape 3 — Tester
+
+- Formulaire : https://airtel-feedback.onrender.com/feedback
+- Dashboard   : https://airtel-feedback.onrender.com/dashboard?key=votre_mot_de_passe_secret_ici
+- Télécharger Excel : https://airtel-feedback.onrender.com/api/feedback/download?key=votre_mot_de_passe_secret_ici
+
+⚠️  IMPORTANT : Sur le plan gratuit Render, l'application "dort" après 15min d'inactivité.
+   Le premier chargement prendra ~30 secondes. Pour éviter cela → plan Starter ($7/mois).
+
+## ═══════════════════════════════════════════════════
+## OPTION 2 — RAILWAY.APP (Alternative simple)
+## ═══════════════════════════════════════════════════
+
+1. https://railway.app → "New Project" → "Deploy from GitHub"
+2. Connectez le dépôt → Railway détecte Python automatiquement
+3. Ajoutez les variables : ADMIN_KEY, FLASK_ENV=production
+4. URL générée automatiquement : https://airtel-feedback.up.railway.app
+
+## ═══════════════════════════════════════════════════
+## PERSISTANCE DES DONNÉES (IMPORTANT)
+## ═══════════════════════════════════════════════════
+
+Sur Render/Railway, les données en mémoire sont perdues si l'app redémarre.
+Pour conserver TOUS les feedbacks → configurez Google Sheets :
+
+### Configurer Google Sheets (recommandé)
+
+1. Allez sur https://console.cloud.google.com
+2. Créez un projet "airtel-feedback"
+3. Activez l'API "Google Sheets API" + "Google Drive API"
+4. Créez un Service Account → téléchargez le JSON de credentials
+5. Créez un Google Sheet sur https://sheets.google.com
+6. Partagez-le avec l'email du Service Account (en tant qu'éditeur)
+7. Copiez l'ID du Sheet depuis l'URL :
+   https://docs.google.com/spreadsheets/d/[CECI_EST_L_ID]/edit
+
+8. Dans Render → Variables d'environnement :
+   GOOGLE_SHEET_ID            = [ID du sheet]
+   GOOGLE_CREDENTIALS_JSON    = [Contenu complet du JSON credentials]
+
+→ Tous les feedbacks iront automatiquement dans Google Sheets !
+→ Vous pouvez les consulter en temps réel et partager le sheet.
+
+## ═══════════════════════════════════════════════════
+## URLs FINALES
+## ═══════════════════════════════════════════════════
+
+Formulaire public (partager à vos clients) :
+  https://[VOTRE-APP].onrender.com/
+
+Dashboard admin (privé) :
+  https://[VOTRE-APP].onrender.com/dashboard?key=[ADMIN_KEY]
+
+Télécharger Excel :
+  https://[VOTRE-APP].onrender.com/api/feedback/download?key=[ADMIN_KEY]
+
+API stats :
+  https://[VOTRE-APP].onrender.com/api/feedback/stats?key=[ADMIN_KEY]
+
+## ═══════════════════════════════════════════════════
+## QR CODE (optionnel)
+## ═══════════════════════════════════════════════════
+
+Générez un QR code pointant vers votre formulaire sur :
+  https://qr-code-generator.com
+
+Imprimez-le sur vos supports commerciaux !
+
+## ═══════════════════════════════════════════════════
+## SÉCURITÉ
+## ═══════════════════════════════════════════════════
+
+- Changez ADMIN_KEY par un mot de passe fort (ex: Airtel@2025!RDC)
+- Le formulaire public ne nécessite pas de clé
+- Le dashboard et l'export Excel nécessitent la clé admin
+- Les données restent sur vos serveurs (Render/Railway = RGPD compliant)
