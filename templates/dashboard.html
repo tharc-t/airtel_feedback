@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Feedbacks — Airtel Business RDC</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--red:#ED1C24;--dark:#0D1B2A;--mid:#334155;--sub:#64748B;--light:#94A3B8;--border:#E2E8F0;--bg:#F8FAFC;--white:#fff;--green:#16A34A;--amber:#D97706;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark)}
+.topbar{background:var(--dark);height:58px;display:flex;align-items:center;padding:0 24px;gap:14px;justify-content:space-between}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.topbar-title{font-weight:700;color:#fff;font-size:.95rem}
+.topbar-sub{font-size:.72rem;color:var(--light)}
+.topbar-actions{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:9px;font-size:.82rem;font-weight:600;cursor:pointer;border:none;font-family:inherit;text-decoration:none;transition:all .15s}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#C0151B}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#15803D}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)}.btn-ghost:hover{background:rgba(255,255,255,.15)}
+.container{max-width:1200px;margin:0 auto;padding:24px 20px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.kpi-label{font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--light);margin-bottom:6px}
+.kpi-val{font-size:1.8rem;font-weight:800;letter-spacing:-.4px}
+.kpi-sub{font-size:.74rem;color:var(--sub);margin-top:4px}
+.kpi.green .kpi-val{color:var(--green)}.kpi.red .kpi-val{color:var(--red)}.kpi.amber .kpi-val{color:var(--amber)}.kpi.blue .kpi-val{color:#2563EB}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:20px}
+.card-title{font-size:.92rem;font-weight:700;color:var(--dark);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th{background:var(--bg);padding:9px 13px;text-align:left;font-weight:700;color:var(--sub);font-size:.72rem;letter-spacing:.3px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:9px 13px;border-bottom:1px solid var(--border);color:var(--dark)}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--bg)}
+.tag{display:inline-flex;padding:2px 9px;border-radius:20px;font-size:.7rem;font-weight:700}
+.tag-p{background:#D1FAE5;color:#065F46}
+.tag-passive{background:#FEF3C7;color:#92400E}
+.tag-d{background:#FEE2E2;color:#991B1B}
+.empty{text-align:center;padding:48px;color:var(--light);font-size:.88rem}
+.alert-info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E40AF;padding:12px 16px;border-radius:10px;font-size:.83rem;margin-bottom:16px}
+#loading{text-align:center;padding:40px;color:var(--sub);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">A</div>
+    <div>
+      <div class="topbar-title">Dashboard Feedbacks</div>
+      <div class="topbar-sub">Airtel Business RDC — Accès Admin</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a href="/feedback" class="btn btn-ghost">📋 Formulaire</a>
+    <button class="btn btn-green" onclick="downloadExcel()">⬇ Télécharger Excel</button>
+    <button class="btn btn-red" onclick="loadData()">🔄 Actualiser</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="alert-info" id="keyInfo">
+    🔑 Dashboard sécurisé — Données en temps réel. Utilisez le bouton <strong>Télécharger Excel</strong> pour exporter tous les feedbacks.
+  </div>
+
+  <div id="loading">⏳ Chargement des données…</div>
+
+  <div id="content" style="display:none">
+    <!-- KPIs -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="card-title">
+        <span>📋 Liste des feedbacks (<span id="totalCount">0</span>)</span>
+        <span style="font-size:.75rem;color:var(--sub);font-weight:400">Mis à jour à chaque soumission</span>
+      </div>
+      <div class="tbl-wrap">
+        <table id="feedbackTable">
+          <thead>
+            <tr>
+              <th>#</th><th>Date</th><th>Nom</th><th>Entreprise</th><th>Secteur</th>
+              <th>Produit</th><th>NPS</th><th>Profil</th><th>Note moy.</th>
+            </tr>
+          </thead>
+          <tbody id="feedbackBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const KEY = new URLSearchParams(window.location.search).get('key')||'';
+
+async function loadData(){
+  try {
+    document.getElementById('loading').style.display='block';
+    document.getElementById('content').style.display='none';
+
+    const [statsR, listR] = await Promise.all([
+      fetch(`/api/feedback/stats?key=${KEY}`),
+      fetch(`/api/feedback/list?key=${KEY}`)
+    ]);
+    const stats = await statsR.json();
+    const list  = await listR.json();
+
+    if(stats.error||list.error){
+      document.getElementById('loading').textContent='❌ Accès refusé ou erreur.';
+      return;
+    }
+
+    // KPIs
+    const kpiGrid = document.getElementById('kpiGrid');
+    const npsColor = stats.nps_business_score>=50?'green':stats.nps_business_score>=0?'amber':'red';
+    const ratingColor = stats.avg_rating>=4?'green':stats.avg_rating>=3?'amber':'red';
+    kpiGrid.innerHTML = `
+      <div class="kpi blue"><div class="kpi-label">Total feedbacks</div><div class="kpi-val">${stats.total||0}</div><div class="kpi-sub">réponses reçues</div></div>
+      <div class="kpi ${npsColor}"><div class="kpi-label">Score NPS</div><div class="kpi-val">${stats.nps_business_score!=null?stats.nps_business_score+'%':'—'}</div><div class="kpi-sub">Net Promoter Score</div></div>
+      <div class="kpi ${ratingColor}"><div class="kpi-label">Note moyenne</div><div class="kpi-val">${stats.avg_rating||'—'}/5</div><div class="kpi-sub">qualité perçue</div></div>
+      <div class="kpi green"><div class="kpi-label">Promoteurs</div><div class="kpi-val">${stats.promoteurs||0}</div><div class="kpi-sub">NPS ≥ 9</div></div>
+      <div class="kpi red"><div class="kpi-label">Détracteurs</div><div class="kpi-val">${stats.detracteurs||0}</div><div class="kpi-sub">NPS ≤ 6</div></div>
+      <div class="kpi amber"><div class="kpi-label">NPS moyen</div><div class="kpi-val">${stats.avg_nps||'—'}/10</div><div class="kpi-sub">score individuel moy.</div></div>
+    `;
+
+    // Table
+    document.getElementById('totalCount').textContent = list.total||0;
+    const tbody = document.getElementById('feedbackBody');
+    const rows = list.feedbacks||[];
+    if(!rows.length){
+      tbody.innerHTML='<tr><td colspan="9" class="empty">Aucun feedback enregistré pour le moment.</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map((f,i)=>{
+        const nps = f.nps!==''&&f.nps!==null?f.nps:'—';
+        const profil = f.profil_nps||'—';
+        const pClass = profil==='PROMOTEUR'?'tag-p':profil==='DETRACTEUR'?'tag-d':'tag-passive';
+        const note = f.note_moyenne>0?f.note_moyenne+'/5':'—';
+        return `<tr>
+          <td style="color:var(--light);font-size:.72rem">${i+1}</td>
+          <td>${f.date||'—'}</td>
+          <td><strong>${f.nom||'—'}</strong></td>
+          <td>${f.entreprise||'—'}</td>
+          <td>${f.secteur||'—'}</td>
+          <td>${f.produit||'—'}</td>
+          <td style="font-weight:700;color:var(--mid)">${nps}</td>
+          <td><span class="tag ${pClass}">${profil}</span></td>
+          <td>${note}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('loading').style.display='none';
+    document.getElementById('content').style.display='block';
+  } catch(e){
+    document.getElementById('loading').textContent='❌ Erreur: '+e.message;
+  }
+}
+
+function downloadExcel(){
+  window.open(`/api/feedback/download?key=${KEY}`,'_blank');
+}
+
+loadData();
+setInterval(loadData, 30000); // auto-refresh 30s
+</script>
+</body>
+</html>
